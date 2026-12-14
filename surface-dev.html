@@ -61,6 +61,7 @@ h2{font-size:15px;margin:14px 4px 8px;color:var(--mute);font-weight:600}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .inl{display:flex;align-items:center;gap:8px}
 .inl .oth{margin-top:0}
+textarea.oth{resize:vertical;min-height:58px;font-family:inherit;line-height:1.45}
 .inl span{white-space:nowrap;color:var(--mute);font-size:14px}
 .btn{display:block;width:100%;border:2px solid var(--line);background:#fff;border-radius:14px;padding:15px;font-size:18px;font-weight:600;text-align:center}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -162,7 +163,7 @@ const COLORS=['黑','灰','白','藍','粉','奶茶','其他'];
 const ABN=['無異常','起泡','異色','裂絲','其他'];     // 水煮後異常
 const MATS=['鋁基材 192hrs','鎂鋁基材 168hrs','鎂鋁基材 168hrs×2輪','其他']; // RA 老化基材
 const WTYPE=['發亮','發霧'];                   // 耐磨異色型態
-const VER='版本 2026-12-09 · v1.3';
+const VER='版本 2026-12-14 · v1.4';
 /* ============================================================== */
 const CNMAP={"並":"并","乾":"干","係":"系","個":"个","側":"侧","備":"备","僅":"仅","儲":"储","內":"内","兩":"两","別":"别","刪":"删","劃":"划","動":"动","匯":"汇","區":"区","啟":"启","單":"单","嗎":"吗","噴":"喷","圍":"围","圖":"图","場":"场","塗":"涂","寫":"写","將":"将","帶":"带","幾":"几","張":"张","強":"强","彙":"汇","後":"后","復":"复","態":"态","應":"应","換":"换","敗":"败","數":"数","時":"时","會":"会","條":"条","極":"极","構":"构","機":"机","檔":"档","檢":"检","汙":"污","沒":"没","況":"况","淨":"净","測":"测","溫":"温","澤":"泽","瀏":"浏","為":"为","無":"无","狀":"状","獅":"狮","獨":"独","現":"现","異":"异","發":"发","盡":"尽","確":"确","稱":"称","筆":"笔","範":"范","簡":"简","紋":"纹","級":"级","細":"细","組":"组","結":"结","統":"统","絲":"丝","經":"经","線":"线","編":"编","總":"总","與":"与","蓋":"盖","藍":"蓝","處":"处","號":"号","製":"制","規":"规","視":"视","覽":"览","觀":"观","計":"计","記":"记","設":"设","試":"试","請":"请","議":"议","讀":"读","資":"资","賴":"赖","跡":"迹","軟":"软","較":"较","載":"载","輪":"轮","輸":"输","這":"这","選":"选","還":"还","郵":"邮","鋁":"铝","錄":"录","鍵":"键","鎂":"镁","鐘":"钟","閉":"闭","開":"开","間":"间","關":"关","陽":"阳","霧":"雾","響":"响","頁":"页","項":"项","順":"顺","顏":"颜","顯":"显","驗":"验","體":"体","鹽":"盐","點":"点"};
 const $=s=>document.querySelector(s);
@@ -176,13 +177,14 @@ const gp=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 const sp=(o,p,v)=>{const a=p.split('.'),l=a.pop();a.reduce((x,k)=>x[k],o)[l]=v};
 
 /* ---------------- 資料結構 ---------------- */
-const KEYPH=['grid','hard','rubber','rca','alc','boilN','boilY','salt','raa'];
+const KEYPH=['lab','ra','smooth','fp1','fp2','fp3','stain','sc1','sc2','wear','grid','hard','rubber','rca','alc','boilN','boilY','salt','raa'];
 const newRec=name=>({id:uid(),name:name||'1',cmf:[],cmfOther:'',color:'',colorOther:'',
  lab:{b:{L:'',a:'',b:'',G:''},a:{L:'',a:'',b:'',G:''}},ra:'',
  smooth:'',ud:'',fp1:'',fp2:'',fp3:'',stain:'',sc1:'',sc2:'',wear:'',wearType:'',
+ nt:{lab:'',ra:'',smooth:'',fp1:'',fp2:'',fp3:'',stain:'',sc1:'',sc2:'',wear:''},
  grid:{r:'',v:''},hard:{r:'',v:''},rubber:{r:''},rca:{r:''},alc:{r:''},
  boil:{abn:[],abnOther:'',bake:'',temp:'',min:'',n:{r:'',v:''},y:{r:'',v:''}},salt:{r:''},raa:{r:'',mats:[],other:''},
- ph:{grid:[],hard:[],rubber:[],rca:[],alc:[],boilN:[],boilY:[],salt:[],raa:[]}});
+ ph:{lab:[],ra:[],smooth:[],fp1:[],fp2:[],fp3:[],stain:[],sc1:[],sc2:[],wear:[],grid:[],hard:[],rubber:[],rca:[],alc:[],boilN:[],boilY:[],salt:[],raa:[]}});
 const newS=()=>{const r=newRec('1');return{v:1,lang:'tw',meta:{model:'',date:today()},recs:[r],cur:r.id}};
 let S=newS();
 const photos={};let db=null;
@@ -290,6 +292,7 @@ const inp=(p,ph,o)=>{o=o||{};return `<input class="oth" type="text" inputmode="$
 const row=(no,title,sub,ctl)=>`<div class="q"><div class="qt"><span class="no">${no}</span>${title}${sub?`<small>${sub}</small>`:''}</div>${ctl}</div>`;
 function phs(k){const ids=R.ph[k];
  return `<div class="phs">${ids.map(id=>photos[id]?`<img src="${photos[id].d}" data-a="view" data-k="${k}" data-id="${id}" alt="">`:'').join('')}${ids.length<MAXPH?`<button class="pb" data-a="shoot" data-k="${k}">📷<span>拍照</span></button><button class="pb" data-a="pickph" data-k="${k}">🖼<span>相簿</span></button>`:''}</div>`}
+const ext=k=>`<div style="margin-top:10px"><textarea class="oth" rows="2" maxlength="300" data-t="nt.${k}" placeholder="文字補充（選填）" autocomplete="off">${esc(gp(R,'nt.'+k))}</textarea></div>${phs(k)}`;
 const gradeIn=(p,ph)=>`<div style="margin-top:8px">${inp(p,ph,{max:8})}</div>`;
 function labRow(w,label){return `<span class="lr">${label}</span>`+['L','a','b','G'].map(k=>`<div class="num"><input type="text" inputmode="decimal" data-t="lab.${w}.${k}" data-n="s" value="${esc(R.lab[w][k])}" autocomplete="off">${(k==='a'||k==='b')?`<button class="pm" data-a="pm" data-p="lab.${w}.${k}" tabindex="-1">±</button>`:''}</div>`).join('')}
 
@@ -315,23 +318,23 @@ function vHome(){
  </div>
 
  <div class="card" id="s3">
-  <h3 class="sh"><span class="sn">3</span>外觀狀況 <small>全部選填</small></h3>
+  <h3 class="sh"><span class="sn">3</span>外觀狀況 <small>全部選填，每題可補充文字／拍照（最多 ${MAXPH} 張）</small></h3>
   <div class="q"><div class="qt"><span class="no">3.1</span>L、a、b、G 值<small>表處前、表處後各填一組（G＝光澤度）</small></div>
    <div class="lab"><span></span><b>L</b><b>a</b><b>b</b><b>G</b>${labRow('b','表處前')}${labRow('a','表處後')}</div>
-   <div class="delta" id="delta"></div></div>
-  ${row('3.2','Ra 值（粗糙度）','單位 μm',inp('ra','例：0.35',{im:'decimal',n:'u',max:10}))}
+   <div class="delta" id="delta"></div>${ext('lab')}</div>
+  ${row('3.2','Ra 值（粗糙度）','單位 μm',inp('ra','例：0.35',{im:'decimal',n:'u',max:10})+ext('ra'))}
  </div>
 
  <div class="card" id="s4">
-  <h3 class="sh"><span class="sn">4</span>體驗</h3>
-  ${row('4.1','滑順度','手感是否滑順？',yn('smooth')+`<div class="inl" style="margin-top:8px"><span>UD 值（動摩擦係數）</span>${inp('ud','選填，例：0.12',{im:'decimal',n:'u',max:8})}</div>`)}
-  ${row('4.2.1','指紋印是否明顯？','',yn('fp1'))}
-  ${row('4.2.2','指紋印用乾布是否易擦拭？','',yn('fp2'))}
-  ${row('4.2.3','指紋印用 75% 酒精是否易擦拭？','',yn('fp3'))}
-  ${row('4.3','抗汙','雄獅 #600 藍筆劃線停留 15 分鐘 × 擦拭 20 下內是否可擦拭乾淨？',pn('stain'))}
-  ${row('4.4.1','抗刮：指甲滑痕是否可經擦拭修復？','',yn('sc1'))}
-  ${row('4.4.2','抗刮：Type C 滑痕是否可經擦拭修復？','',yn('sc2'))}
-  ${row('4.5','耐磨','EF-74 橡皮擦磨出痕跡的次數（痕跡型態：發亮或發霧）',`<div class="inl">${inp('wear','填幾下，例：200',{im:'text',max:12})}<span>下</span></div><div style="margin-top:8px">${chipsOne('wearType',WTYPE)}</div>`)}
+  <h3 class="sh"><span class="sn">4</span>體驗 <small>每題可補充文字／拍照（最多 ${MAXPH} 張）</small></h3>
+  ${row('4.1','滑順度','手感是否滑順？',yn('smooth')+`<div class="inl" style="margin-top:8px"><span>UD 值（動摩擦係數）</span>${inp('ud','選填，例：0.12',{im:'decimal',n:'u',max:8})}</div>`+ext('smooth'))}
+  ${row('4.2.1','指紋印是否明顯？','',yn('fp1')+ext('fp1'))}
+  ${row('4.2.2','指紋印用乾布是否易擦拭？','',yn('fp2')+ext('fp2'))}
+  ${row('4.2.3','指紋印用 75% 酒精是否易擦拭？','',yn('fp3')+ext('fp3'))}
+  ${row('4.3','抗汙','雄獅 #600 藍筆劃線停留 15 分鐘 × 擦拭 20 下內是否可擦拭乾淨？',pn('stain')+ext('stain'))}
+  ${row('4.4.1','抗刮：指甲滑痕是否可經擦拭修復？','',yn('sc1')+ext('sc1'))}
+  ${row('4.4.2','抗刮：Type C 滑痕是否可經擦拭修復？','',yn('sc2')+ext('sc2'))}
+  ${row('4.5','耐磨','EF-74 橡皮擦磨出痕跡的次數（痕跡型態：發亮或發霧）',`<div class="inl">${inp('wear','填幾下，例：200',{im:'text',max:12})}<span>下</span></div><div style="margin-top:8px">${chipsOne('wearType',WTYPE)}</div>`+ext('wear'))}
  </div>
 
  <div class="card" id="s5">
@@ -464,11 +467,13 @@ async function buildXlsx(){
   ['3.1 表處後','L',7,R=>nv(R.lab.a.L)],['3.1 表處後','a',7,R=>nv(R.lab.a.a)],['3.1 表處後','b',7,R=>nv(R.lab.a.b)],['3.1 表處後','G',7,R=>nv(R.lab.a.G)],
   ['色差（後−前）','ΔL',7,R=>r2(D(R).dL),'0.00'],['色差（後−前）','Δa',7,R=>r2(D(R).da),'0.00'],['色差（後−前）','Δb',7,R=>r2(D(R).db),'0.00'],['色差（後−前）','ΔE',7,R=>r2(D(R).dE),'0.00'],['色差（後−前）','ΔG',7,R=>r1(D(R).dG),'0.0'],['色差（後−前）','影響最大',13,domTxt],
   ['3.2 粗糙度','Ra(μm)',9,R=>nv(R.ra)],
+  ['3 外觀補充','文字補充',30,R=>[['3.1','lab'],['3.2','ra']].filter(x=>String(R.nt[x[1]]||'').trim()).map(x=>x[0]+' '+R.nt[x[1]].trim()).join('\n')],
   ['4.1 滑順度','滑順？',8,R=>R.smooth],['4.1 滑順度','UD值',8,R=>nv(R.ud)],
   ['4.2 抗指紋','指紋印明顯？',11,R=>R.fp1],['4.2 抗指紋','乾布易擦拭？',11,R=>R.fp2],['4.2 抗指紋','75%酒精易擦拭？',13,R=>R.fp3],
   ['4.3 抗汙','可擦拭乾淨？',11,R=>R.stain],
   ['4.4 抗刮','指甲滑痕可擦拭修復？',16,R=>R.sc1],['4.4 抗刮','Type C滑痕可擦拭修復？',17,R=>R.sc2],
   ['4.5 耐磨','磨出痕跡次數',12,R=>nv(R.wear)],['4.5 耐磨','痕跡型態',10,R=>R.wearType],
+  ['4 體驗補充','文字補充',30,R=>[['4.1','smooth'],['4.2.1','fp1'],['4.2.2','fp2'],['4.2.3','fp3'],['4.3','stain'],['4.4.1','sc1'],['4.4.2','sc2'],['4.5','wear']].filter(x=>String(R.nt[x[1]]||'').trim()).map(x=>x[0]+' '+R.nt[x[1]].trim()).join('\n')],
   ['5.1 五項常規','百格',8,R=>R.grid.r],['5.1 五項常規','百格(B)',9,R=>R.grid.v],['5.1 五項常規','硬度',8,R=>R.hard.r],['5.1 五項常規','硬度(H)',9,R=>R.hard.v],['5.1 五項常規','Rubber',8,R=>R.rubber.r],['5.1 五項常規','RCA',8,R=>R.rca.r],['5.1 五項常規','酒精',8,R=>R.alc.r],
   ['5.2 水煮百格','煮後異常',16,abnTxt],['5.2 水煮百格','煮後加烤',9,R=>R.boil.bake],['5.2 水煮百格','烘烤條件',16,bakeTxt],['5.2.3 煮後無加烤','結果',8,R=>R.boil.n.r],['5.2.3 煮後無加烤','百格(B)',9,R=>R.boil.n.v],['5.2.3 煮後有加烤','結果',8,R=>R.boil.y.r],['5.2.3 煮後有加烤','百格(B)',9,R=>R.boil.y.v],
   ['5.3 鹽霧','72hrs',8,R=>R.salt.r],['5.4 RA老化','測試基材',26,matsTxt],['5.4 RA老化','結果',8,R=>R.raa.r],
@@ -522,20 +527,22 @@ async function buildXlsx(){
      w.addImage(img,{tl:{nativeCol:4+i,nativeColOff:Math.max(0,Math.round((cpx-iw)/2*EMU)),nativeRow:r-1,nativeRowOff:Math.max(0,Math.round((rpx-ih)/2*EMU))},ext:{width:iw,height:ih},editAs:'oneCell'})})}
    rw.height=h;r++};
   const lab=(o)=>labTxt(o)||'';
-  band('3 外觀狀況');
+  const nt=(b,k)=>[b,String(R.nt[k]||'').trim()?'補充：'+String(R.nt[k]).trim():''].filter(Boolean).join('\n');
+   band('3 外觀狀況　（右側為現場照片／截圖）');
   line('3.1 表處前（L / a / b / G）',lab(R.lab.b),'','',1);
   line('3.1 表處後（L / a / b / G）',lab(R.lab.a),'','',1);
   line('3.1 色差（後−前）',deltaTxt(R).replace(/\n/g,'　｜　'),'','',1);
-  line('3.2 Ra 粗糙度（μm）',nv(R.ra),'');
-  band('4 體驗');
-  line('4.1 滑順度',R.smooth,R.ud.trim()?'UD 值（動摩擦係數）'+R.ud.trim():'');
-  line('4.2.1 指紋印是否明顯？',R.fp1,'');
-  line('4.2.2 指紋印用乾布是否易擦拭？',R.fp2,'');
-  line('4.2.3 指紋印用 75% 酒精是否易擦拭？',R.fp3,'');
-  line('4.3 抗汙',R.stain,'雄獅 #600 藍筆劃線停留 15 分鐘 × 擦拭 20 下內是否可擦拭乾淨？');
-  line('4.4.1 指甲滑痕是否可經擦拭修復？',R.sc1,'');
-  line('4.4.2 Type C 滑痕是否可經擦拭修復？',R.sc2,'');
-  line('4.5 耐磨（EF-74 橡皮擦）',R.wear.trim()?nv(R.wear)+(num(R.wear)!=null?' 下':''):'',R.wearType?'痕跡型態：'+R.wearType:'磨出痕跡的次數');
+  if(String(R.nt.lab||'').trim()||R.ph.lab.some(id=>photos[id]))line('3.1 補充說明／照片',String(R.nt.lab||'').trim(),'','lab',1);
+   line('3.2 Ra 粗糙度（μm）',nv(R.ra),nt('','ra'),'ra');
+  band('4 體驗　（右側為現場照片／截圖）');
+  line('4.1 滑順度',R.smooth,nt(R.ud.trim()?'UD 值（動摩擦係數）'+R.ud.trim():'','smooth'),'smooth');
+  line('4.2.1 指紋印是否明顯？',R.fp1,nt('','fp1'),'fp1');
+  line('4.2.2 指紋印用乾布是否易擦拭？',R.fp2,nt('','fp2'),'fp2');
+  line('4.2.3 指紋印用 75% 酒精是否易擦拭？',R.fp3,nt('','fp3'),'fp3');
+  line('4.3 抗汙',R.stain,'雄獅 #600 藍筆劃線停留 15 分鐘 × 擦拭 20 下內是否可擦拭乾淨？'+(String(R.nt.stain||'').trim()?'\n補充：'+R.nt.stain.trim():''),'stain');
+  line('4.4.1 指甲滑痕是否可經擦拭修復？',R.sc1,nt('','sc1'),'sc1');
+  line('4.4.2 Type C 滑痕是否可經擦拭修復？',R.sc2,nt('','sc2'),'sc2');
+  line('4.5 耐磨（EF-74 橡皮擦）',R.wear.trim()?nv(R.wear)+(num(R.wear)!=null?' 下':''):'',nt(R.wearType?'痕跡型態：'+R.wearType:'磨出痕跡的次數','wear'),'wear');
   band('5 關鍵信賴性　（右側為現場照片／截圖）');
   line('5.1 百格',R.grid.r,R.grid.v.trim(),'grid');
   line('5.1 硬度',R.hard.r,R.hard.v.trim(),'hard');
